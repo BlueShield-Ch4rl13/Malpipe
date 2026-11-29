@@ -237,6 +237,10 @@ malpipe/
 - [ ] Más familias en los extractores (AsyncRAT, AgentTesla) y probarlos con muestras reales del laboratorio
 - [ ] Enviar a ResponseLab el veredicto de una muestra de un incidente (`/v1/<cliente>/evidencias/malpipe`) desde la CLI
 
+## Cómo está hecho
+
+El código de este proyecto está escrito con ayuda de IA (Claude); desde octubre de 2026 los commits lo indican con `Co-Authored-By`. Las decisiones de diseño y su validación son responsabilidad mía.
+
 ## Licencia
 
 MIT
