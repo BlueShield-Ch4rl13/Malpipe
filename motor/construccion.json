@@ -7,7 +7,7 @@
     "pyodide": "./motor/pyodide-314.0.8/",
     "yarax": "./motor/yara-x-1.23.0/"
   },
-  "codigo": "d748c3d01ffe",
+  "codigo": "ef662a631ca7",
   "ficheros_python": 28,
-  "ficheros_yara": 14
+  "ficheros_yara": 13
 }
