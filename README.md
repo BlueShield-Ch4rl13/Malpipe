@@ -39,7 +39,7 @@ flowchart LR
 
 **News CTI:** busca en el feed público de [ScriptNewsCTI](https://github.com/BlueShield-Ch4rl13/ScriptNewsCTI) los hashes de la muestra, las IP, dominios y URL de sus cadenas, los C2 de su configuración y la red del sandbox. Un hash en el feed es malware conocido; una IP o un dominio, infraestructura que alguien ya ha visto atacar.
 
-**Veredicto:** puntuación 0–100 con cada razón escrita (`+20 YARA: …`, `≥70 configuración de Cobalt Strike extraída`). Una familia identificada o un hash conocido fijan un mínimo, sumen lo que sumen las demás señales.
+**Veredicto:** puntuación 0–100 con cada razón escrita (`+20 YARA: …`, `≥70 configuración de Cobalt Strike extraída`). YARA suma según la gravedad de la regla más grave que salta (alta 20, media 12, baja 5; el fichero de prueba EICAR, 0), una sola vez aunque salten varias. Una familia identificada o un hash conocido fijan un mínimo, sumen lo que sumen las demás señales.
 
 **Exportación:** JSON y HTML, y además **STIX 2.1** (bundle con la muestra, el análisis, indicadores con patrón, malware, técnicas ATT&CK y relaciones; IDs deterministas, TLP:AMBER) y **evento MISP** (atributos con `to_ids` solo si es malicioso, etiquetas de la galaxia de ATT&CK).
 
@@ -109,7 +109,7 @@ Sin sandbox, el pipeline avisa y ejecuta **solo estático**.
 
 ## Portal del navegador: box.carlosvillalbalagos.com
 
-Para que **cualquiera, sin perfil técnico, compruebe un fichero** y reciba un veredicto con todo lo descubierto, **sin subirlo a ningún sitio**: el portal carga el propio paquete `malpipe` en **Pyodide** (Python en WebAssembly) y escanea con **YARA-X** (WebAssembly), las 97 reglas de `rules/`. El análisis es el mismo que el de la CLI (mismo código, mismo veredicto) salvo el dinámico, que necesitaría una clave visible para cualquiera.
+Para que **cualquiera, sin perfil técnico, compruebe un fichero** y reciba un veredicto con todo lo descubierto, **sin subirlo a ningún sitio**: el portal carga el propio paquete `malpipe` en **Pyodide** (Python en WebAssembly) y escanea con **YARA-X** (WebAssembly), las 89 reglas de `rules/`. El análisis es el mismo que el de la CLI (mismo código, mismo veredicto) salvo el dinámico, que necesitaría una clave visible para cualquiera.
 
 - No hay servidor ni paso de compilación: la página está ya hecha en la **raíz del repositorio** ([`index.html`](index.html)) y Cloudflare la detecta y la sirve tal cual, igual que dfir. Misma línea visual que dfir.carlosvillalbalagos.com, con el naranja de malpipe.
 - La muestra no sale del navegador. Lo único que se descarga es el motor (servido desde el propio portal) y, si se marca, el feed público de News CTI.
@@ -176,7 +176,7 @@ Variables (todas opcionales, ver `.env.example`): `MALPIPE_MAX_UPLOAD_MB` (30), 
 
 | Qué | Cómo |
 |---|---|
-| Estático, YARA y veredicto | Hashes, IOCs, IP privadas fuera, una regla YARA rota no apaga las demás, todas las reglas compilan |
+| Estático, YARA y veredicto | Hashes, IOCs, IP privadas fuera, una regla YARA rota no apaga las demás, todas las reglas compilan, un informe que nombra familias no salta como esas familias (las mismas cadenas dentro de un PE sí), webshells y PowerShell codificado, y lo que suma YARA según la gravedad |
 | Configuración de familias | Muestras **sintéticas** que reproducen cada formato (`tests/muestras_sinteticas.py`): una tabla TLV de Cobalt Strike con XOR 0x2e y 0x69, un PE con el recurso `SETTINGS` de Remcos cifrado con RC4, las cadenas de njRAT. Y que con datos aleatorios o con otra clave no sale nada |
 | News CTI | Hash conocido → malicioso; `1.2.3.4` casa con `1.2.3.4:puerto`; el host de una URL casa con el dominio; el C2 de la configuración se cruza |
 | STIX 2.1 y MISP | Validados con las librerías de referencia: `stix2.parse` en modo estricto y `pymisp.MISPEvent.load` |
@@ -236,6 +236,10 @@ malpipe/
 - [x] Portal público sin servidor — [box.carlosvillalbalagos.com](https://box.carlosvillalbalagos.com)
 - [ ] Más familias en los extractores (AsyncRAT, AgentTesla) y probarlos con muestras reales del laboratorio
 - [ ] Enviar a ResponseLab el veredicto de una muestra de un incidente (`/v1/<cliente>/evidencias/malpipe`) desde la CLI
+
+## Cómo está hecho
+
+El código de este proyecto está escrito con ayuda de IA (Claude); desde octubre de 2026 los commits lo indican con `Co-Authored-By`. Las decisiones de diseño y su validación son responsabilidad mía.
 
 ## Licencia
 

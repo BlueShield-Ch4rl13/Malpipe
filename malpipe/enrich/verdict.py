@@ -11,6 +11,11 @@ _SUSPICIOUS = 35
 # Entropía por encima de la cual una sección parece empaquetada/cifrada
 _HIGH_ENTROPY = 7.2
 
+# Lo que suma YARA según la gravedad (meta severity) de la regla más grave que
+# salta. Cuenta una vez, no una por regla: varias reglas sobre la misma señal no
+# deben sumar doble. Una regla sin severity suma como "high", igual que antes.
+_YARA_PUNTOS = {"info": 0, "low": 5, "medium": 12, "high": 20}
+
 
 def score_report(report: Report) -> None:
     """Rellena report.score (0-100), report.verdict y report.reasons in-place.
@@ -35,7 +40,8 @@ def score_report(report: Report) -> None:
     if any(s.entropy >= _HIGH_ENTROPY for s in st.pe.sections):
         sumar(12, f"sección con entropía >= {_HIGH_ENTROPY} (posible empaquetado o cifrado)")
     if st.yara:
-        sumar(20, f"YARA: {', '.join(sorted({m.rule for m in st.yara}))}")
+        puntos = max(_YARA_PUNTOS.get(str(m.meta.get("severity", "high")).lower(), 20) for m in st.yara)
+        sumar(puntos, f"YARA: {', '.join(sorted({m.rule for m in st.yara}))}")
     if st.indicators.urls or st.indicators.domains:
         sumar(6, "URL o dominios en las cadenas")
 
